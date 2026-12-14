@@ -87,10 +87,14 @@ Check "killed filter comes back" {
     WaitHealthy 60
 }
 Check "DNS change is undone" {
-    $nic = Get-NetAdapter | Where-Object Status -eq 'Up' | Select-Object -First 1
-    Set-DnsClientServerAddress -InterfaceIndex $nic.ifIndex -ServerAddresses 8.8.8.8
+    # Pick an adapter that actually has DNS settings (the one the filter manages).
+    $idx = (Get-DnsClientServerAddress -AddressFamily IPv4 | Where-Object { $_.ServerAddresses -contains '127.0.0.1' } | Select-Object -First 1).InterfaceIndex
+    Set-DnsClientServerAddress -InterfaceIndex $idx -ServerAddresses 8.8.8.8
+    Write-Host "      set interface $idx to 8.8.8.8"
     Start-Sleep 20
-    (Get-DnsClientServerAddress -InterfaceIndex $nic.ifIndex -AddressFamily IPv4).ServerAddresses -contains '127.0.0.1'
+    $now = (Get-DnsClientServerAddress -InterfaceIndex $idx -AddressFamily IPv4).ServerAddresses
+    Write-Host "      after 20 s: $now"
+    $now -contains '127.0.0.1'
 }
 Check "deleted firewall rule is restored" {
     Remove-NetFirewallRule -DisplayName 'Steadfast-Block-DNS-over-TLS'
