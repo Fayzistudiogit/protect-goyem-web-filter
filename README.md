@@ -121,7 +121,7 @@ steadfast.exe dev          run in the foreground without changing the system (te
 
 ## Build from source
 
-You need Go 1.22 or newer. Dependencies are vendored, so the build works offline.
+You need Go 1.24 or newer. Dependencies are vendored, so the build works offline.
 
 **On Windows (PowerShell):**
 
