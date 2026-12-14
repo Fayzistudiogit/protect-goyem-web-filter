@@ -654,38 +654,53 @@ func Specs() []ServiceSpec {
 }
 
 // EnsureService installs (if missing) and starts a service. Returns true if it had to act.
+//
+// Once a service is protected, administrators may only query and start it,
+// so existing services are opened with just those rights.
 func EnsureService(m *mgr.Mgr, sp ServiceSpec) (bool, error) {
-	acted := false
-	s, err := m.OpenService(sp.Name)
-	if err != nil {
-		s, err = m.CreateService(sp.Name, sp.Exe, mgr.Config{
+	name, _ := windows.UTF16PtrFromString(sp.Name)
+	h, err := windows.OpenService(m.Handle, name, windows.SERVICE_QUERY_STATUS|windows.SERVICE_START)
+	if err == windows.ERROR_SERVICE_DOES_NOT_EXIST {
+		s, err := m.CreateService(sp.Name, sp.Exe, mgr.Config{
 			DisplayName:  sp.Display,
 			Description:  sp.Desc,
 			StartType:    mgr.StartAutomatic,
 			ErrorControl: mgr.ErrorNormal,
 		}, "service", sp.Arg)
+		if err == windows.ERROR_SERVICE_EXISTS {
+			return false, nil // created at the same moment by the other service
+		}
 		if err != nil {
 			return true, fmt.Errorf("create %s: %w", sp.Name, err)
 		}
-		acted = true
+		startErr := s.Start()
 		s.Close()
 		if err := ProtectService(m, sp.Name); err != nil {
 			log.Printf("protect %s: %v", sp.Name, err)
 		}
-		s, err = m.OpenService(sp.Name)
-		if err != nil {
-			return true, err
+		if startErr != nil {
+			return true, fmt.Errorf("start %s: %w", sp.Name, startErr)
 		}
+		return true, nil
 	}
+	if err != nil {
+		return false, fmt.Errorf("open %s: %w", sp.Name, err)
+	}
+	s := &mgr.Service{Name: sp.Name, Handle: h}
 	defer s.Close()
-	if c, err := s.Config(); err == nil && c.StartType != mgr.StartAutomatic {
-		c.StartType = mgr.StartAutomatic
-		s.UpdateConfig(c)
-		acted = true
+	acted := false
+	// Only SYSTEM can change the start type; for anyone else this silently does nothing.
+	if full, err := m.OpenService(sp.Name); err == nil {
+		if c, err := full.Config(); err == nil && c.StartType != mgr.StartAutomatic {
+			c.StartType = mgr.StartAutomatic
+			full.UpdateConfig(c)
+			acted = true
+		}
+		full.Close()
 	}
 	st, err := s.Query()
 	if err == nil && (st.State == svc.Stopped || st.State == svc.StopPending) {
-		if err := s.Start("filter-restart"); err == nil {
+		if err := s.Start(); err == nil {
 			acted = true
 		}
 	}

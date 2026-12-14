@@ -22,6 +22,13 @@ function WaitHealthy($seconds) {
     }
     return $false
 }
+function ShowLogs {
+    # The data folder is SYSTEM-only; on this throw-away VM, take ownership to read the logs.
+    takeown /F "$env:ProgramData\Steadfast" /A /R /D Y *> $null
+    icacls "$env:ProgramData\Steadfast" /grant "*S-1-5-32-544:(OI)(CI)R" /T *> $null
+    Write-Host "-- filter log"; Get-Content "$env:ProgramData\Steadfast\service-filter.log" -Tail 60 -ErrorAction SilentlyContinue
+    Write-Host "-- guard log"; Get-Content "$env:ProgramData\Steadfast\service-guard.log" -Tail 30 -ErrorAction SilentlyContinue
+}
 function A($name) {
     try { (Resolve-DnsName $name -Type A -DnsOnly -QuickTimeout -ErrorAction Stop | Where-Object { $_.Type -eq 'A' } | Select-Object -First 1).IPAddress }
     catch { "error: $_" }
@@ -35,6 +42,8 @@ Write-Host "== install"
 Check "dashboard answers" { WaitHealthy 60 }
 Check "filter service running" { (Get-Service SteadfastFilter).Status -eq 'Running' }
 Check "guard service running" { (Get-Service SteadfastGuard).Status -eq 'Running' }
+Get-Service Steadfast* | Format-Table -AutoSize | Out-String | Write-Host
+if (-not (WaitHealthy 1)) { ShowLogs }
 Start-Sleep 5
 Clear-DnsClientCache
 
@@ -112,7 +121,7 @@ Check "partner password unlocks" {
     (Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8484/api/unlock/partner -Headers @{ 'X-Steadfast' = '1' } -ContentType 'application/json' -Body '{"password":"e2e-partner-password"}').ok
 }
 Write-Host "-- service log before uninstall"
-Get-Content "$env:ProgramData\Steadfast\service-filter.log" -Tail 40 -ErrorAction SilentlyContinue
+ShowLogs
 Check "uninstall succeeds when unlocked" { & $Exe uninstall | Out-Host; $LASTEXITCODE -eq 0 }
 Start-Sleep 15
 Check "services removed" { -not (Get-Service SteadfastFilter, SteadfastGuard -ErrorAction SilentlyContinue) }
@@ -124,8 +133,6 @@ Check "DNS back to automatic" {
 Check "internet works after uninstall" { Clear-DnsClientCache; $ip = A 'example.com'; $ip -match '^\d+\.\d+\.\d+\.\d+$' }
 Check "files removed" { -not (Test-Path "$env:ProgramFiles\Steadfast\steadfast.exe") }
 
-Write-Host "== service log"
-Get-Content "$env:ProgramData\Steadfast\service-filter.log" -Tail 40 -ErrorAction SilentlyContinue
 
 Write-Host ""
 if ($failures.Count) {
