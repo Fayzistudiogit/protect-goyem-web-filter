@@ -146,7 +146,7 @@ make dev                           # run the filter in the foreground without ch
 make lists K9=../K9-Web-Protection # rebuild the embedded blocklists
 ```
 
-**Releases:** push a tag such as `git tag v1.0.1 && git push --tags`. CI tests, builds, runs the Windows end-to-end test, and publishes the release with the binaries.
+**Releases:** either push a tag (`git tag v1.0.1 && git push --tags`), or open **Actions → Build → Run workflow** and enter a tag such as `v1.0.1`. CI tests, builds, runs the Windows end-to-end test, and publishes the release with the binaries only if everything passes.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the code layout and [SECURITY.md](SECURITY.md) to report a bypass.
 
