@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Steadfast</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 4 7v8c0 7.5 5.1 13.4 12 15 6.9-1.6 12-7.5 12-15V7z' fill='%23214e45'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path d="M16 2 4 7v8c0 7.5 5.1 13.4 12 15 6.9-1.6 12-7.5 12-15V7z" fill="currentColor"/><path d="m11 16 3.5 3.5L21.5 12" stroke="#f4efe6" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>Steadfast</span>
+  </div>
+  <nav id="tabs">
+    <button data-tab="home" class="on">Overview</button>
+    <button data-tab="filter">Filtering</button>
+    <button data-tab="schedule">Schedule</button>
+    <button data-tab="lock">Lock &amp; unlock</button>
+    <button data-tab="activity">Activity</button>
+  </nav>
+  <div id="lockpill" class="pill"></div>
+</header>
+
+<main>
+  <!-- ============ OVERVIEW ============ -->
+  <section id="tab-home" class="tab on">
+    <div class="hero" id="hero">
+      <div>
+        <p class="eyebrow" id="heroEyebrow">Status</p>
+        <h1 id="heroTitle">Loading…</h1>
+        <p id="heroText" class="muted"></p>
+      </div>
+      <div class="hero-stats">
+        <div><b id="stBlocked">–</b><span>blocked since start</span></div>
+        <div><b id="stQueries">–</b><span>lookups checked</span></div>
+        <div><b id="stDomains">–</b><span>sites on the lists</span></div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>Focus mode</h2>
+        <p class="muted">Blocks social media, chat and video sites for a while. You can start or extend it any time; ending it early needs an unlock.</p>
+        <div class="row wrap" id="focusBtns">
+          <button class="chip" data-focus="30">30 min</button>
+          <button class="chip" data-focus="60">1 hour</button>
+          <button class="chip" data-focus="120">2 hours</button>
+          <button class="chip" data-focus="240">4 hours</button>
+          <button class="chip" data-focus="1440">Rest of day</button>
+        </div>
+        <p id="focusState" class="state"></p>
+      </div>
+      <div class="card">
+        <h2>Test a site</h2>
+        <p class="muted">See what Steadfast would do with a website.</p>
+        <form id="testForm" class="row">
+          <input id="testInput" placeholder="example.com" autocomplete="off" spellcheck="false">
+          <button class="btn">Check</button>
+        </form>
+        <p id="testResult" class="state"></p>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>Blocked by reason</h2>
+        <div id="topCats" class="bars"></div>
+      </div>
+      <div class="card">
+        <h2>Protection layers</h2>
+        <ul class="checks" id="layers"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FILTERING ============ -->
+  <section id="tab-filter" class="tab">
+    <div class="card">
+      <h2>Strictness</h2>
+      <div class="levels" id="levels"></div>
+    </div>
+    <div class="card">
+      <h2>Categories</h2>
+      <p class="muted">Turning a category on is always allowed. Turning one off needs an unlock.</p>
+      <div id="cats"></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h2>Search &amp; video</h2>
+        <label class="tog"><input type="checkbox" data-k="safeSearch"><span>Force SafeSearch on Google, Bing, DuckDuckGo, Yandex</span></label>
+        <label class="tog"><input type="checkbox" data-k="blockUnsafeSearchEngines"><span>Block search engines that can't be forced safe</span></label>
+        <label class="field">YouTube Restricted Mode
+          <select data-k="youtube"><option value="strict">Strict</option><option value="moderate">Moderate</option><option value="off">Off</option></select>
+        </label>
+      </div>
+      <div class="card">
+        <h2>Anti-bypass</h2>
+        <label class="tog"><input type="checkbox" data-k="blockVPN"><span>Block VPNs, proxies and Tor (apps, ports and sites)</span></label>
+        <label class="tog"><input type="checkbox" data-k="browserPolicies"><span>Lock browsers: no secure-DNS bypass, forced SafeSearch</span></label>
+        <label class="tog"><input type="checkbox" data-k="blockPrivateMode"><span>Disable Incognito / InPrivate / private windows</span></label>
+        <label class="tog"><input type="checkbox" data-k="logBlocked"><span>Keep a log of blocked sites</span></label>
+      </div>
+    </div>
+    <div class="grid3">
+      <div class="card">
+        <h2>Always block</h2>
+        <p class="muted">One site per line. Subdomains are included.</p>
+        <textarea data-list="blockDomains" rows="8" spellcheck="false"></textarea>
+      </div>
+      <div class="card">
+        <h2>Always allow <span class="lockicon" title="Adding sites needs an unlock">🔒</span></h2>
+        <p class="muted">Exceptions. Adding here needs an unlock.</p>
+        <textarea data-list="allowDomains" rows="8" spellcheck="false"></textarea>
+      </div>
+      <div class="card">
+        <h2>Keywords in site names</h2>
+        <p class="muted">Blocks any site whose name contains these.</p>
+        <textarea data-list="hostKeywords" rows="8" spellcheck="false"></textarea>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h2>Focus mode blocks</h2>
+        <p class="muted">Extra sites blocked only during focus mode.</p>
+        <textarea data-list="focusDomains" rows="5" spellcheck="false"></textarea>
+      </div>
+      <div class="card">
+        <h2>Programs closed on sight</h2>
+        <p class="muted">VPN, proxy and Tor programs. A trailing * matches the start of a name.</p>
+        <textarea data-list="blockedProcesses" rows="5" spellcheck="false"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCHEDULE ============ -->
+  <section id="tab-schedule" class="tab">
+    <div class="card">
+      <h2>Internet hours</h2>
+      <p class="muted">Outside these hours every site is blocked except your allow list and Windows essentials. Shrinking the hours is always allowed; widening them needs an unlock. The clock is checked against internet time, so changing the PC's clock does not help.</p>
+      <label class="tog"><input type="checkbox" id="schedOn"><span>Limit internet to these hours</span></label>
+      <div id="days" class="days"></div>
+      <div class="row wrap">
+        <button class="chip" id="copyMon">Copy Monday to all days</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LOCK ============ -->
+  <section id="tab-lock" class="tab">
+    <div class="card lockcard" id="lockCard"></div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>Accountability partner</h2>
+        <p class="muted">Hand the keyboard to someone you trust and let <b>them</b> type a password you never see. With it they can unlock Steadfast for 30 minutes.</p>
+        <div id="partnerBox"></div>
+      </div>
+      <div class="card">
+        <h2>Time lock</h2>
+        <p class="muted">Without the partner password, an unlock only opens after you ask for it and then wait this long. Urges pass; the lock waits them out. You can make it longer at any time; making it shorter needs an unlock.</p>
+        <label class="field">Waiting time
+          <select id="tlSelect">
+            <option value="24">24 hours</option><option value="48">48 hours</option><option value="72">72 hours</option>
+            <option value="120">5 days</option><option value="168">7 days</option><option value="336">14 days</option><option value="720">30 days</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Lock away my Windows admin rights</h2>
+      <p class="muted">Any software filter can be removed by an administrator. This step closes that door: Steadfast creates a separate administrator account with a long random password that nobody sees, and turns your account into a standard account. The password is stored encrypted and is only shown after an unlock. Your files and apps stay as they are; you will be asked for that password when something needs admin rights.</p>
+      <div id="adminBox"></div>
+    </div>
+
+    <div class="card danger">
+      <h2>Uninstall</h2>
+      <p class="muted">Removes Steadfast completely and puts your DNS settings back. Only possible while unlocked.</p>
+      <button class="btn ghost" id="uninstallBtn">Uninstall Steadfast</button>
+    </div>
+  </section>
+
+  <!-- ============ ACTIVITY ============ -->
+  <section id="tab-activity" class="tab">
+    <div class="grid2 wide-left">
+      <div class="card">
+        <h2>Recently blocked</h2>
+        <table class="log"><thead><tr><th>Time</th><th>Site</th><th>Why</th></tr></thead><tbody id="logBody"></tbody></table>
+      </div>
+      <div class="card">
+        <h2>Tamper attempts</h2>
+        <p class="muted">Things that were undone and put back.</p>
+        <ul id="tamperList" class="tamper"></ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="savebar" class="savebar">
+  <span id="saveMsg">You have unsaved changes.</span>
+  <button class="btn ghost" id="discardBtn">Discard</button>
+  <button class="btn" id="saveBtn">Save changes</button>
+</div>
+
+<!-- Setup wizard -->
+<div id="setup" class="overlay">
+  <div class="sheet">
+    <div class="steps" id="setupSteps"><i class="on"></i><i></i><i></i><i></i></div>
+    <div class="step on" data-step="0">
+      <p class="eyebrow">Welcome</p>
+      <h1>Let's set up your protection.</h1>
+      <p>Steadfast is already filtering. For the next <b id="setupLeft">60 minutes</b> every setting is open. After you finish, or when the time runs out, anything that loosens protection needs an unlock.</p>
+      <p class="muted">Tip: decide now, while you're calm. Future-you, at 1 a.m., will try to talk you out of it.</p>
+      <div class="row end"><button class="btn" data-next>Start</button></div>
+    </div>
+    <div class="step" data-step="1">
+      <p class="eyebrow">Step 1 of 3</p>
+      <h1>How strict?</h1>
+      <div class="levels" id="setupLevels"></div>
+      <label class="tog"><input type="checkbox" id="setupRisky"><span>Also block NSFW-heavy social sites (Reddit, X/Twitter, Tumblr, Imgur…)</span></label>
+      <div class="row end"><button class="btn ghost" data-back>Back</button><button class="btn" data-next>Next</button></div>
+    </div>
+    <div class="step" data-step="2">
+      <p class="eyebrow">Step 2 of 3</p>
+      <h1>Who holds the key?</h1>
+      <p>Pick one or both. Most people do best with both.</p>
+      <div class="option">
+        <h3>Accountability partner</h3>
+        <p class="muted">Give the keyboard to them now. They type a password you never see.</p>
+        <input id="setupPartnerName" placeholder="Their name (optional)">
+        <input id="setupPartnerPw" type="password" placeholder="Partner password (8+ characters)" autocomplete="new-password">
+        <input id="setupPartnerPw2" type="password" placeholder="Repeat password" autocomplete="new-password">
+      </div>
+      <div class="option">
+        <h3>Time lock</h3>
+        <p class="muted">Ask to unlock, then wait. Always available, so you can never lock yourself out for good.</p>
+        <select id="setupTL">
+          <option value="24">24 hours</option><option value="48">48 hours</option><option value="72" selected>72 hours</option>
+          <option value="120">5 days</option><option value="168">7 days</option><option value="336">14 days</option><option value="720">30 days</option>
+        </select>
+      </div>
+      <p id="setupErr" class="err"></p>
+      <div class="row end"><button class="btn ghost" data-back>Back</button><button class="btn" id="setupKeyNext">Next</button></div>
+    </div>
+    <div class="step" data-step="3">
+      <p class="eyebrow">Step 3 of 3</p>
+      <h1>Close the admin door?</h1>
+      <p>As long as your account is a Windows administrator, you could in theory remove any filter. Steadfast can create a separate admin account with a random password that nobody sees, and make your account a standard one.</p>
+      <label class="tog"><input type="checkbox" id="setupLockdown"><span>Yes, lock my admin rights away (recommended)</span></label>
+      <p class="muted small">You get them back after an unlock, or when you uninstall. Sign out and back in for it to take effect.</p>
+      <p id="setupErr3" class="err"></p>
+      <div class="row end"><button class="btn ghost" data-back>Back</button><button class="btn" id="setupFinish">Lock it in</button></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<div id="modal" class="overlay"><div class="sheet small" id="modalBody"></div></div>
+
+<script src="app.js"></script>
+</body>
+</html>

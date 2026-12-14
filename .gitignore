@@ -1,0 +1,13 @@
+# build output
+dist/
+*.exe
+*.zip
+
+# local dev data (steadfast dev)
+devdata/
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
